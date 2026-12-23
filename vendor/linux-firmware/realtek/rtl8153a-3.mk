@@ -1,4 +1,4 @@
-# Copyright (C) 2024 The LineageOS Project
+# Copyright (C) 2024-2025 The LineageOS Project
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -12,7 +12,4 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-LF_BCM_PATH := kernel/nvidia/linux-firmware/
-
-PRODUCT_COPY_FILES += \
-    $(LF_BCM_PATH)/rtl_nic/rtl8153a-3.fw:$(TARGET_COPY_OUT_VENDOR)/firmware/rtl_nic/rtl8153a-3.fw
+include device/nvidia/tegra-common/vendor/linux-firmware/realtek/rtl8152.mk

@@ -18,6 +18,11 @@ $(error NvGPU on Armv7 is only supported with dolby enabled)
 endif
 endif
 
+NVGPU_HDCP_PATH := vendor/nvidia/common/rel-shield-r/nvgpu
+
+# Enable gralloc mutex unlock workaround for nvgpu driver deadlock fix
+$(call soong_config_set_bool,tegra_gralloc,unlock_before_hal_free,true)
+
 PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.allocator@2.0-service \
@@ -28,10 +33,13 @@ PRODUCT_PACKAGES += \
     libEGL_tegra \
     libGLESv1_CM_tegra \
     libGLESv2_tegra \
-    hdcp1x \
-    hdcp2x \
-    hdcp2xtest \
     libnvsi_ll_2
+
+# Hdcp
+PRODUCT_COPY_FILES += \
+    $(NVGPU_HDCP_PATH)/etc/hdcpsrm/hdcp1x.srm:$(TARGET_COPY_OUT_VENDOR)/etc/hdcpsrm/hdcp1x.srm \
+    $(NVGPU_HDCP_PATH)/etc/hdcpsrm/hdcp2x.srm:$(TARGET_COPY_OUT_VENDOR)/etc/hdcpsrm/hdcp2x.srm \
+    $(NVGPU_HDCP_PATH)/etc/hdcpsrm/hdcp2xtest.srm:$(TARGET_COPY_OUT_VENDOR)/etc/hdcpsrm/hdcp2xtest.srm
 
 # Overlays
 PRODUCT_PACKAGES += \
@@ -69,6 +77,12 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.surface_flinger.vsync_sf_event_phase_offset_ns=100000 \
     debug.sf.high_fps_late_app_phase_offset_ns=100000 \
     debug.sf.high_fps_late_sf_phase_offset_ns=100000
+
+ifneq ($(PRODUCT_IS_ATV),true)
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    ro.lib_gui.buffer_dequeue_timeout_ms=60 \
+    ro.lib_gui.fence_timeout_ms=60
+endif
 
 ifneq ($(filter video, $(TARGET_TEGRA_DOLBY)),)
 PRODUCT_PROPERTY_OVERRIDES += \
